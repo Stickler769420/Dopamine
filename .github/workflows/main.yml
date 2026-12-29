@@ -1,0 +1,35 @@
+name: Build Dopamine
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - 4.x
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: brew install ldid dpkg
+
+      - name: Build
+        run: make all
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dopamine-build
+          path: Application/Dopamine.tipa
+          if-no-files-found: error
+          retention-days: 7
